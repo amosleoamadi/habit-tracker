@@ -175,64 +175,28 @@ export const habitUtils = {
 
   // Calculate current streak based on frequency
   calculateStreak(habit: Habit): number {
-    const completedDates = [...habit.completedDates].sort();
-    if (completedDates.length === 0) return 0;
+    const dates = habit.completedDates;
+    if (!dates || dates.length === 0) return 0;
 
     let streak = 0;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const current = new Date();
 
-    // Check if completed today
-    const todayStr = this.getTodayDate();
-    const hasToday = completedDates.includes(todayStr);
+    while (true) {
+      const dateStr = current.toISOString().split("T")[0];
 
-    if (!hasToday) {
-      // Check if should have completed today
-      const lastDate = new Date(completedDates[completedDates.length - 1]);
-      lastDate.setHours(0, 0, 0, 0);
-
-      const daysSinceLastComplete = Math.floor(
-        (today.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24),
-      );
-
-      switch (habit.frequency) {
-        case "daily":
-          if (daysSinceLastComplete > 1) return 0;
-          break;
-        case "weekly":
-          if (daysSinceLastComplete >= 7) return 0;
-          break;
-        case "monthly":
-          const monthsSinceLastComplete =
-            (today.getFullYear() - lastDate.getFullYear()) * 12 +
-            (today.getMonth() - lastDate.getMonth());
-          if (monthsSinceLastComplete >= 1) return 0;
-          break;
-      }
-    }
-
-    // Calculate streak
-    const currentDate = new Date(today);
-    currentDate.setHours(0, 0, 0, 0);
-
-    const expectedDate = new Date(currentDate);
-
-    for (let i = 0; i < completedDates.length; i++) {
-      const dateStr = expectedDate.toISOString().split("T")[0];
-
-      if (completedDates.includes(dateStr)) {
+      if (dates.includes(dateStr)) {
         streak++;
 
-        // Move to next expected date based on frequency
+        // move back based on frequency
         switch (habit.frequency) {
           case "daily":
-            expectedDate.setDate(expectedDate.getDate() - 1);
+            current.setDate(current.getDate() - 1);
             break;
           case "weekly":
-            expectedDate.setDate(expectedDate.getDate() - 7);
+            current.setDate(current.getDate() - 7);
             break;
           case "monthly":
-            expectedDate.setMonth(expectedDate.getMonth() - 1);
+            current.setMonth(current.getMonth() - 1);
             break;
         }
       } else {

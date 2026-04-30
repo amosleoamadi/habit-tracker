@@ -5,7 +5,9 @@ test.describe("Habit Tracker PWA", () => {
   test.beforeEach(async ({ page }: any) => {
     // Clear storage before each test
     await page.context().clearCookies();
-    await page.evaluate(() => localStorage.clear());
+    await page.addInitScript(() => {
+      window.localStorage.clear();
+    });
     await page.goto("/");
   });
 

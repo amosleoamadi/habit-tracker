@@ -1,7 +1,9 @@
 export function getSlug(name: string): string {
   return name
-    .toLowerCase() // convert to lowercase
-    .trim() // trim leading and trailing spaces
-    .replace(/\s+/g, "-") // replace one or more spaces with a single hyphen
-    .replace(/[^\w-]/g, ""); // remove non-alphanumeric characters except hyphens
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "") // Keep only letters, numbers, spaces, and hyphens
+    .replace(/\s+/g, "-") // Replace spaces with single hyphens
+    .replace(/-+/g, "-") // Collapse multiple hyphens into single hyphen
+    .replace(/^-+|-+$/g, ""); // Remove leading/trailing hyphens
 }
